@@ -1,0 +1,36 @@
+
+name: Crear MouseAStick EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Instalar Python en GitHub
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: pip install pyinstaller vgamepad
+
+      - name: Compilar EXE
+        shell: pwsh
+        run: |
+          $script = Get-ChildItem -Recurse -Filter mouse_a_stick.py | Select-Object -First 1
+          if (!$script) { throw "No se encontro mouse_a_stick.py" }
+          pyinstaller --onefile --console --name MouseAStick $script.FullName
+
+      - name: Guardar ejecutable
+        uses: actions/upload-artifact@v4
+        with:
+          name: MouseAStick-Windows
+          path: dist/MouseAStick.exe
